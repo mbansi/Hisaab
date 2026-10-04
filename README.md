@@ -1,59 +1,87 @@
 # Hisaab
 
-A business management application for resellers managing customer orders and profits.
+Hisaab is a reselling business management app built for tracking customer orders, advances, and profits in an easy and automated way.
 
 ## Overview
 
-**Hisaab** is designed for small business owners who resell products (from Meesho, Amazon, and other platforms) to customers abroad. It replaces manual diary-based tracking with an automated system that calculates order totals, profits, and maintains customer billing records in real-time.
+My mother runs a reselling business through Meesho, Amazon, and other online marketplaces for customers living abroad. She currently keeps all records manually in a diary, writing down each product, its selling price, cost price, and customer details. This process becomes difficult when she has to:
+- track customer-wise sales
+- calculate total order value
+- calculate profit
+- monitor advance payments
+- share bills whenever requested
+- update records after every order
 
-## Problem Statement
+Hisaab solves this by making the process digital, simple, and automatic.
 
-Currently, managing reselling operations involves:
-- Tracking multiple orders per customer in physical diaries
-- Manually calculating total order prices and profits
-- Monitoring customer advance payments and their usage
-- Generating bills whenever customers request them
-- Prone to calculation errors and lost records
+## Problem
+
+Managing reselling orders manually creates challenges such as:
+- forgetting customer details
+- errors in price calculations
+- difficulty tracking how much advance has been used
+- repeated work to prepare bills
+- confusion while checking total profit for each customer
 
 ## Solution
 
-Hisaab automates all calculations and provides an intuitive interface to:
-- Manage all customers and their order history
-- Track product details, pricing, and profit margins
-- Record customer advance payments
-- Auto-calculate total order value and profits per customer
-- Generate instant bills for customers
+Hisaab helps her store all customer and product data in one place and automatically calculates:
+- total order value
+- total profit
+- remaining advance amount
+- billing details whenever needed
 
-## Features
+This makes the workflow faster, more organized, and less error-prone.
+
+## Main Features
 
 ### 1. Home Screen
-- View all customers at a glance
-- Quick access to customer profiles
-- Navigation to create new customers
+- View all customers in one place
+- Search and access customer records quickly
+- Manage customer information from a central dashboard
 
 ### 2. Customer Detail Screen
-- **Add Order**: Record new product orders for the customer
-- **Add Advance**: Track advance payments received from customers
-- **Order History**: View all products ordered with:
-  - Item name and details
-  - Selling price vs. Buying price
-  - Profit per item
-  - **Total Order Price**: Sum of all selling prices
-  - **Total Profit**: Profit earned from this customer
+- Add a new order
+- Add customer advance payment
+- View all ordered products
+- See:
+  - total order value
+  - total profit
+  - total advance received
+  - remaining balance
 
 ### 3. Add Product Screen
-- Product name
-- Product photo/image
-- Product link (from marketplace)
-- Selling price
-- Buying/Cost price
-- Auto-calculated profit margin
+- Add product name
+- Upload product photo
+- Add product link
+- Enter selling price
+- Enter buying price
+- Automatically calculate profit
 
-## Tech Stack
-(To be determined)
+## Core Use Case
 
-## Getting Started
-(Setup instructions coming soon)
+For each customer, the app will help track:
+- products ordered
+- purchase cost
+- selling price
+- profit earned
+- advances received
+- remaining dues
+- bill generation when required
+
+## Goal
+
+The goal of Hisaab is to simplify reselling operations and give a clear, accurate, and easily accessible view of every customer’s transaction history and profitability.
+
+## Future Scope
+
+- bill generation in PDF format
+- customer payment history
+- monthly profit reports
+- export data to Excel/CSV
+- product search and filtering
+- dashboard with total sales and profit summary
 
 ## License
-(To be determined)
+
+This project is currently in development.
