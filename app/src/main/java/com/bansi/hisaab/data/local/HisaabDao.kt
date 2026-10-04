@@ -3,6 +3,7 @@ package com.bansi.hisaab.data.local
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.Transaction
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
@@ -69,6 +70,38 @@ interface HisaabDao {
     @Query("SELECT * FROM history WHERE customerId = :customerId ORDER BY timestamp DESC")
     fun getHistoryForCustomer(customerId: Long): Flow<List<HistoryEntity>>
 
+    @Query("SELECT * FROM history ORDER BY timestamp DESC")
+    fun getAllHistory(): Flow<List<HistoryEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHistory(history: HistoryEntity): Long
+
+    @Transaction
+    suspend fun clearBillAndSaveHistory(
+        customerId: Long,
+        totalOrderAmount: Double,
+        totalProfit: Double,
+        orderSummary: String,
+        remainingBalance: Double
+    ) {
+        insertHistory(
+            HistoryEntity(
+                customerId = customerId,
+                totalOrderAmount = totalOrderAmount,
+                totalProfit = totalProfit,
+                orderSummary = orderSummary
+            )
+        )
+        deleteOrdersForCustomer(customerId)
+        deleteAdvancesForCustomer(customerId)
+        if (remainingBalance > 0.0) {
+            insertAdvance(
+                AdvanceEntity(
+                    customerId = customerId,
+                    amount = remainingBalance,
+                    notes = "Carried Forward Credit"
+                )
+            )
+        }
+    }
 }

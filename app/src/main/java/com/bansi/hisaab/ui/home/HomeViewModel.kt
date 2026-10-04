@@ -45,17 +45,19 @@ class HomeViewModel @Inject constructor(
     private val customersFlow = repository.allCustomers
     private val ordersFlow = repository.allOrders
     private val advancesFlow = repository.allAdvances
+    private val historyFlow = repository.allHistory
 
     val uiState: StateFlow<HomeUiState> = combine(
         customersFlow,
         ordersFlow,
         advancesFlow,
+        historyFlow,
         _searchQuery
-    ) { customers, orders, advances, query ->
+    ) { customers, orders, advances, history, query ->
         val ordersByCustomer = orders.groupBy { it.customerId }
         val advancesByCustomer = advances.groupBy { it.customerId }
 
-        var overallProfit = 0.0
+        var overallProfit = history.sumOf { it.totalProfit }
         var overallAdvanceBalance = 0.0
 
         val summaries = customers.map { customer ->

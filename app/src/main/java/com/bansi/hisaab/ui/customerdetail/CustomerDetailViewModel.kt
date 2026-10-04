@@ -102,48 +102,42 @@ class CustomerDetailViewModel @Inject constructor(
         }
     }
 
+    private var isClearing = false
+
     fun clearBillAndSaveHistory() {
+        if (isClearing) return
         viewModelScope.launch {
-            val state = uiState.value
-            val orders = state.orders
-            if (orders.isEmpty()) return@launch
+            isClearing = true
+            try {
+                val state = uiState.value
+                val orders = state.orders
+                if (orders.isEmpty()) return@launch
 
-            if (state.balance < 0.0) {
-                _snackbarMessage.emit("Balance is due")
-                return@launch
-            }
+                if (state.balance < 0.0) {
+                    _snackbarMessage.emit("Balance is due")
+                    return@launch
+                }
 
-            val totalOrderAmount = state.totalOrderAmount
-            val totalProfit = state.totalProfit
-            val balance = state.balance
+                val totalOrderAmount = state.totalOrderAmount
+                val totalProfit = state.totalProfit
+                val balance = state.balance
 
-            val orderSummary = orders.joinToString("\n") { 
-                "${it.itemName} - ₹${it.sellingPrice * it.quantity}"
-            }
+                val orderSummary = orders.joinToString("\n") { 
+                    "${it.itemName} - ₹${it.sellingPrice * it.quantity}"
+                }
 
-            repository.insertHistory(
-                HistoryEntity(
+                repository.clearBillAndSaveHistory(
                     customerId = customerId,
                     totalOrderAmount = totalOrderAmount,
                     totalProfit = totalProfit,
-                    orderSummary = orderSummary
+                    orderSummary = orderSummary,
+                    remainingBalance = balance
                 )
-            )
 
-            repository.deleteOrdersForCustomer(customerId)
-            repository.deleteAdvancesForCustomer(customerId)
-
-            if (balance > 0.0) {
-                repository.insertAdvance(
-                    AdvanceEntity(
-                        customerId = customerId,
-                        amount = balance,
-                        notes = "Carried Forward Credit"
-                    )
-                )
+                _snackbarMessage.emit("All dues cleared.")
+            } finally {
+                isClearing = false
             }
-
-            _snackbarMessage.emit("All dues cleared.")
         }
     }
 }

@@ -16,6 +16,7 @@ class HisaabRepository @Inject constructor(
     val allCustomers: Flow<List<CustomerEntity>> = hisaabDao.getAllCustomers()
     val allOrders: Flow<List<OrderEntity>> = hisaabDao.getAllOrders()
     val allAdvances: Flow<List<AdvanceEntity>> = hisaabDao.getAllAdvances()
+    val allHistory: Flow<List<HistoryEntity>> = hisaabDao.getAllHistory()
 
     suspend fun getCustomerById(customerId: Long): CustomerEntity? =
         hisaabDao.getCustomerById(customerId)
@@ -64,4 +65,20 @@ class HisaabRepository @Inject constructor(
 
     suspend fun insertHistory(history: HistoryEntity): Long =
         hisaabDao.insertHistory(history)
+
+    suspend fun clearBillAndSaveHistory(
+        customerId: Long,
+        totalOrderAmount: Double,
+        totalProfit: Double,
+        orderSummary: String,
+        remainingBalance: Double
+    ) {
+        hisaabDao.clearBillAndSaveHistory(
+            customerId,
+            totalOrderAmount,
+            totalProfit,
+            orderSummary,
+            remainingBalance
+        )
+    }
 }
