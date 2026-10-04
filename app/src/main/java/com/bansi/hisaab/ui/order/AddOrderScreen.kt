@@ -1,6 +1,5 @@
 package com.bansi.hisaab.ui.order
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -54,7 +53,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,32 +61,8 @@ import com.bansi.hisaab.ui.theme.HisaabTheme
 import com.bansi.hisaab.ui.theme.ProfitGreen
 import com.bansi.hisaab.ui.theme.app_bg_color
 import com.bansi.hisaab.ui.theme.app_color
-import java.io.File
-
-private fun saveImageToInternalStorage(context: Context, uri: Uri): String? {
-    return try {
-        val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-        val file = File(context.filesDir, "order_${System.currentTimeMillis()}.jpg")
-        file.outputStream().use { outputStream ->
-            inputStream.copyTo(outputStream)
-        }
-        file.absolutePath
-    } catch (_: Exception) {
-        null
-    }
-}
-
-private fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap): String? {
-    return try {
-        val file = File(context.filesDir, "order_${System.currentTimeMillis()}.jpg")
-        file.outputStream().use { outputStream ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, outputStream)
-        }
-        file.absolutePath
-    } catch (_: Exception) {
-        null
-    }
-}
+import com.bansi.hisaab.utils.saveBitmapToInternalStorage
+import com.bansi.hisaab.utils.saveImageToInternalStorage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,7 +74,6 @@ fun AddOrderScreen(
     val productLink by viewModel.productLink.collectAsState()
     val sellingPrice by viewModel.sellingPrice.collectAsState()
     val buyingPrice by viewModel.buyingPrice.collectAsState()
-    val shippingCost by viewModel.shippingCost.collectAsState()
     val selectedPlatform by viewModel.selectedPlatform.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val productPhotoUri by viewModel.productPhotoUri.collectAsState()
@@ -110,7 +83,7 @@ fun AddOrderScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let {
-            val savedPath = saveImageToInternalStorage(context, it)
+            val savedPath = saveImageToInternalStorage(context, it, "order_${System.currentTimeMillis()}.jpg")
             if (savedPath != null) {
                 viewModel.productPhotoUri.value = savedPath
             }
@@ -137,10 +110,6 @@ fun AddOrderScreen(
         onSellingPriceChange = { viewModel.sellingPrice.value = it },
         buyingPrice = buyingPrice,
         onBuyingPriceChange = { viewModel.buyingPrice.value = it },
-        shippingCost = shippingCost,
-        onShippingCostChange = { viewModel.shippingCost.value = it },
-        selectedPlatform = selectedPlatform,
-        onPlatformSelected = { viewModel.selectedPlatform.value = it },
         errorMessage = errorMessage,
         productPhotoUri = productPhotoUri,
         onGalleryClick = { galleryLauncher.launch("image/*") },
@@ -166,10 +135,6 @@ fun AddOrderScreen(
     onSellingPriceChange: (String) -> Unit,
     buyingPrice: String,
     onBuyingPriceChange: (String) -> Unit,
-    shippingCost: String,
-    onShippingCostChange: (String) -> Unit,
-    selectedPlatform: String,
-    onPlatformSelected: (String) -> Unit,
     errorMessage: String?,
     productPhotoUri: String?,
     onGalleryClick: () -> Unit,
@@ -180,8 +145,7 @@ fun AddOrderScreen(
 ) {
     val sell = sellingPrice.toDoubleOrNull() ?: 0.0
     val buy = buyingPrice.toDoubleOrNull() ?: 0.0
-    val shipping = shippingCost.toDoubleOrNull() ?: 0.0
-    val netProfit = sell - buy - shipping
+    val netProfit = sell - buy
     val margin = if (sell > 0) (netProfit / sell) * 100 else 0.0
 
     Scaffold(
@@ -257,7 +221,7 @@ fun AddOrderScreen(
                         OutlinedTextField(
                             value = itemName,
                             onValueChange = onItemNameChange,
-                            placeholder = { Text("Embroidered Georgette Chikankari Kur...", color = Color.Gray) },
+                            placeholder = { Text("Cotton Kurti", color = Color.Gray) },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
@@ -500,67 +464,34 @@ fun AddOrderScreen(
                             }
                         }
 
-                        // Buying / Cost & Shipping & Pkg side by side
-                        Row(
+                        // Buying / Cost Card
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F6F0))
                         ) {
-                            Card(
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F6F0))
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text("Buying / Cost", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-                                    OutlinedTextField(
-                                        value = buyingPrice,
-                                        onValueChange = onBuyingPriceChange,
-                                        placeholder = { Text("₹ 0", color = Color.Gray) },
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                        singleLine = true,
-                                        shape = RoundedCornerShape(8.dp),
-                                        colors = OutlinedTextFieldDefaults.colors(
-                                            focusedContainerColor = Color.White,
-                                            unfocusedContainerColor = Color.White,
-                                            focusedBorderColor = app_color,
-                                            unfocusedBorderColor = Color(0xFFE0E0E0)
-                                        )
-                                    )
-                                }
-                            }
-
-                            Card(
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F6F0))
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text("Shipping & Pkg", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-                                    OutlinedTextField(
-                                        value = shippingCost,
-                                        onValueChange = onShippingCostChange,
-                                        placeholder = { Text("₹ 0", color = Color.Gray) },
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                        singleLine = true,
-                                        shape = RoundedCornerShape(8.dp),
-                                        colors = OutlinedTextFieldDefaults.colors(
-                                            focusedContainerColor = Color.White,
-                                            unfocusedContainerColor = Color.White,
-                                            focusedBorderColor = app_color,
-                                            unfocusedBorderColor = Color(0xFFE0E0E0)
-                                        )
-                                    )
-                                }
+                                Text("Buying / Cost", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                OutlinedTextField(
+                                    value = buyingPrice,
+                                    onValueChange = onBuyingPriceChange,
+                                    placeholder = { Text("₹ 0", color = Color.Gray) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = Color.White,
+                                        unfocusedContainerColor = Color.White,
+                                        focusedBorderColor = app_color,
+                                        unfocusedBorderColor = Color(0xFFE0E0E0)
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                             }
                         }
 
@@ -586,7 +517,7 @@ fun AddOrderScreen(
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "Calculation: ₹${String.format("%,.0f", sell)} - ₹${String.format("%,.0f", buy)} - ₹${String.format("%,.0f", shipping)}",
+                                        text = "Calculation: ₹${String.format("%,.0f", sell)} - ₹${String.format("%,.0f", buy)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color.Gray
                                     )
@@ -639,10 +570,6 @@ fun AddOrderScreenPreview() {
             onSellingPriceChange = {},
             buyingPrice = "800",
             onBuyingPriceChange = {},
-            shippingCost = "100",
-            onShippingCostChange = {},
-            selectedPlatform = "Meesho",
-            onPlatformSelected = {},
             errorMessage = null,
             productPhotoUri = null,
             onGalleryClick = {},

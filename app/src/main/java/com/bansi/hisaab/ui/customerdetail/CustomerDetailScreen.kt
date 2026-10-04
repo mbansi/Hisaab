@@ -1,4 +1,4 @@
-package com.bansi.hisaab.ui.detail
+package com.bansi.hisaab.ui.customerdetail
 
 import android.content.Intent
 import android.net.Uri
@@ -87,271 +87,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@Composable
-fun OrderItemSaheliCard(
-    order: OrderEntity,
-    onDelete: () -> Unit
-) {
-    val profit = (order.sellingPrice - order.buyingPrice) * order.quantity
-    val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(0.5.dp, Color(0xFFE0E0E0))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFF0F4C3)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("👗", fontSize = 22.sp)
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = order.itemName,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
-                        Text(
-                            text = "${sdf.format(Date(order.timestamp))}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.Gray
-                        )
-                    }
-                }
-
-                IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Delete",
-                        tint = Color.LightGray
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Inner cream box for Sell Price, Buying Cost, Reseller Profit
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F6F0))
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            "Sell Price",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.Gray
-                        )
-                        Text(
-                            "₹${String.format("%,.0f", order.sellingPrice * order.quantity)}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Column {
-                        Text(
-                            "Buying Cost",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                        Text(
-                            "₹${String.format("%,.0f", order.buyingPrice * order.quantity)}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            "Reseller Profit",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.Gray
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFE8F5E9)
-                        ) {
-                            Text(
-                                text = "+₹${String.format("%,.0f", profit)}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = ProfitGreen,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun AdvanceItemSaheliCard(
-    advance: AdvanceEntity,
-    onDelete: () -> Unit
-) {
-    val sdf = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(0.5.dp, Color(0xFFE0E0E0))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Advance Deposited: ₹${String.format("%,.0f", advance.amount)}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = ProfitGreen
-                )
-                if (advance.notes.isNotBlank()) {
-                    Text(
-                        text = advance.notes,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.DarkGray
-                    )
-                }
-                Text(
-                    text = sdf.format(Date(advance.timestamp)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray
-                )
-            }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.LightGray)
-            }
-        }
-    }
-}
-
-@Composable
-fun HistoryItemCard(
-    history: HistoryEntity
-) {
-    val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(0.5.dp, Color(0xFFE0E0E0))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = sdf.format(Date(history.timestamp)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
-                )
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFFE8F5E9)
-                ) {
-                    Text(
-                        text = "Cleared Bill",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        color = ProfitGreen,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            Text(
-                text = history.orderSummary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.DarkGray
-            )
-
-            HorizontalDivider(color = Color(0xFFF0F0F0))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        "Total Orders Price",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray
-                    )
-                    Text(
-                        "₹${String.format("%,.0f", history.totalOrderAmount)}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        "Net Profit",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray
-                    )
-                    Text(
-                        "+₹${String.format("%,.0f", history.totalProfit)}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = ProfitGreen
-                    )
-                }
-            }
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomerDetailScreen(
     customerId: Long,
     onBackClick: () -> Unit,
     onAddOrderClick: (Long) -> Unit,
-    onAddAdvanceClick: (Long) -> Unit,
     onPreviewInvoiceClick: (Long) -> Unit,
     viewModel: CustomerDetailViewModel
 ) {
@@ -757,7 +498,7 @@ fun CustomerDetailScreen(
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+                            horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)
                         ) {
                             Button(
                                 onClick = { onAddOrderClick(customerId) },
@@ -840,7 +581,7 @@ fun CustomerDetailScreen(
                     if (selectedTab == 0) {
                         item {
                             Text(
-                                text = "ITEM & SOURCING COST",
+                                text = "ITEM COST",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.Gray,
@@ -978,47 +719,243 @@ fun CustomerDetailScreen(
             }
         }
     }
+}
 
-    @Composable
-    fun CustomerDetailScreenPreview() {
-        HisaabTheme {
-            CustomerDetailScreen(
-                customerId = 1L,
-                uiState = CustomerDetailUiState(
-                    customer = CustomerEntity(
-                        id = 1L,
-                        name = "Ananya Patel",
-                        phone = "9876543210",
-                        notes = "VIP Reseller"
-                    ),
-                    orders = listOf(
-                        OrderEntity(
-                            id = 1L,
-                            customerId = 1L,
-                            itemName = "Designer Kurti",
-                            sellingPrice = 1200.0,
-                            buyingPrice = 900.0,
-                            quantity = 2
-                        )
-                    ),
-                    advances = listOf(
-                        AdvanceEntity(
-                            id = 1L,
-                            customerId = 1L,
-                            amount = 3000.0,
-                            notes = "Advance deposit"
-                        )
-                    ),
-                    totalOrderAmount = 2400.0,
-                    totalProfit = 600.0,
-                    totalAdvance = 3000.0,
-                    balance = 600.0,
-                    isLoading = false
+@Preview(showBackground = true)
+@Composable
+fun CustomerDetailScreenPreview() {
+    HisaabTheme {
+        CustomerDetailScreen(
+            customerId = 1L,
+            uiState = CustomerDetailUiState(
+                customer = CustomerEntity(
+                    id = 1L,
+                    name = "Ananya Patel",
+                    phone = "9876543210",
+                    notes = "VIP Reseller"
                 ),
-                onBackClick = {},
-                onAddOrderClick = {},
-                onAddAdvanceClick = {}
+                orders = listOf(
+                    OrderEntity(
+                        id = 1L,
+                        customerId = 1L,
+                        itemName = "Designer Kurti",
+                        sellingPrice = 1200.0,
+                        buyingPrice = 900.0,
+                        quantity = 2
+                    )
+                ),
+                advances = listOf(
+                    AdvanceEntity(
+                        id = 1L,
+                        customerId = 1L,
+                        amount = 3000.0,
+                        notes = "Advance deposit"
+                    )
+                ),
+                totalOrderAmount = 2400.0,
+                totalProfit = 600.0,
+                totalAdvance = 3000.0,
+                balance = 600.0,
+                isLoading = false
+            ),
+            onBackClick = {},
+            onAddOrderClick = {},
+            onAddAdvanceClick = {},
+            onPreviewInvoiceClick = {}
+        )
+    }
+}
+
+// AdvanceItemSaheliCard
+@Composable
+fun AdvanceItemSaheliCard(
+    advance: AdvanceEntity,
+    onDelete: () -> Unit
+) {
+    val sdf = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(0.5.dp, Color(0xFFE0E0E0))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Advance Deposited: ₹${String.format("%,.0f", advance.amount)}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = ProfitGreen
+                )
+                if (advance.notes.isNotBlank()) {
+                    Text(
+                        text = advance.notes,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.DarkGray
+                    )
+                }
+                Text(
+                    text = sdf.format(Date(advance.timestamp)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.Gray
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.LightGray)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AdvanceItemSaheliCardPreview() {
+    HisaabTheme {
+        Box(modifier = Modifier.padding(16.dp)) {
+            AdvanceItemSaheliCard(
+                advance = AdvanceEntity(
+                    id = 1L,
+                    customerId = 1L,
+                    amount = 1500.0,
+                    notes = "GPay deposit",
+                    timestamp = System.currentTimeMillis()
+                ),
+                onDelete = {}
             )
+        }
+    }
+}
+
+// OrderItemSaheliCard
+@Composable
+fun OrderItemSaheliCard(
+    order: OrderEntity,
+    onDelete: () -> Unit
+) {
+    val profit = (order.sellingPrice - order.buyingPrice) * order.quantity
+    val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(0.5.dp, Color(0xFFE0E0E0))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color(0xFFF0F4C3)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("👗", fontSize = 22.sp)
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = order.itemName,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+                        Text(
+                            text = "${sdf.format(Date(order.timestamp))}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                    }
+                }
+
+                IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = "Delete",
+                        tint = Color.LightGray
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Inner cream box for Sell Price, Buying Cost, Reseller Profit
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F6F0))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            "Sell Price",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.Gray
+                        )
+                        Text(
+                            "₹${String.format("%,.0f", order.sellingPrice * order.quantity)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Column {
+                        Text(
+                            "Buying Cost",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        Text(
+                            "₹${String.format("%,.0f", order.buyingPrice * order.quantity)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            "Reseller Profit",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.Gray
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(0xFFE8F5E9)
+                        ) {
+                            Text(
+                                text = "+₹${String.format("%,.0f", profit)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = ProfitGreen,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1032,13 +969,119 @@ fun OrderItemSaheliCardPreview() {
                 order = OrderEntity(
                     id = 1L,
                     customerId = 1L,
-                    itemName = "Embroidered Chikankari Kurti",
+                    itemName = "Cotton Kurti",
                     sellingPrice = 1200.0,
                     buyingPrice = 800.0,
                     quantity = 1,
                     timestamp = System.currentTimeMillis()
                 ),
                 onDelete = {}
+            )
+        }
+    }
+}
+
+
+// HistoryItemCard
+@Composable
+fun HistoryItemCard(
+    history: HistoryEntity
+) {
+    val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(0.5.dp, Color(0xFFE0E0E0))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = sdf.format(Date(history.timestamp)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFE8F5E9)
+                ) {
+                    Text(
+                        text = "Cleared Bill",
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        color = ProfitGreen,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            Text(
+                text = history.orderSummary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.DarkGray
+            )
+
+            HorizontalDivider(color = Color(0xFFF0F0F0))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text(
+                        "Total Orders Price",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Gray
+                    )
+                    Text(
+                        "₹${String.format("%,.0f", history.totalOrderAmount)}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        "Net Profit",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Gray
+                    )
+                    Text(
+                        "+₹${String.format("%,.0f", history.totalProfit)}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = ProfitGreen
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HistoryItemCardPreview() {
+    HisaabTheme {
+        Box(modifier = Modifier.padding(16.dp)) {
+            HistoryItemCard(
+                history = HistoryEntity(
+                    id = 1L,
+                    customerId = 1L,
+                    orderSummary = "2x Designer Kurti, 1x Silk Saree",
+                    totalOrderAmount = 4500.0,
+                    totalProfit = 1200.0,
+                    timestamp = System.currentTimeMillis()
+                )
             )
         }
     }

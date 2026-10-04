@@ -1,4 +1,4 @@
-package com.bansi.hisaab.ui.detail
+package com.bansi.hisaab.ui.customerdetail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -145,48 +145,5 @@ class CustomerDetailViewModel @Inject constructor(
 
             _snackbarMessage.emit("All dues cleared.")
         }
-    }
-
-    fun generateBillText(): String {
-        val state = uiState.value
-        val customer = state.customer ?: return ""
-        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-
-        val sb = StringBuilder()
-        sb.append("*Hisaab Bill / Summary*\n")
-        sb.append("Customer: *${customer.name}*\n")
-        if (customer.phone.isNotBlank()) sb.append("Phone: ${customer.phone}\n")
-        if (customer.notes.isNotBlank()) sb.append("Notes: ${customer.notes}\n")
-        sb.append("Date: ${sdf.format(Date())}\n")
-        sb.append("----------------------------------\n\n")
-        sb.append("*Orders List:*\n")
-
-        if (state.orders.isEmpty()) {
-            sb.append("No orders placed yet.\n")
-        } else {
-            state.orders.forEachIndexed { index, order ->
-                sb.append("${index + 1}. ${order.itemName}\n")
-                sb.append("   Price: ₹${order.sellingPrice} each\n")
-                sb.append("   Subtotal: ₹${order.sellingPrice * order.quantity}\n")
-                if (order.productLink.isNotBlank()) {
-                    sb.append("   Link: ${order.productLink}\n")
-                }
-                sb.append("\n")
-            }
-        }
-
-        sb.append("----------------------------------\n")
-        sb.append("Total Orders Amount: *₹${String.format("%.2f", state.totalOrderAmount)}*\n")
-        sb.append("Total Advance Paid: *₹${String.format("%.2f", state.totalAdvance)}*\n")
-        
-        if (state.balance >= 0) {
-            sb.append("Remaining Advance Credit: *₹${String.format("%.2f", state.balance)}*\n")
-        } else {
-            sb.append("Amount Due (Payable): *₹${String.format("%.2f", -state.balance)}*\n")
-        }
-        sb.append("----------------------------------\n")
-        sb.append("Thank you for reselling with us! 🙏")
-
-        return sb.toString()
     }
 }

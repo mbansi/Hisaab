@@ -27,7 +27,6 @@ class AddOrderViewModel @Inject constructor(
     var productLink = MutableStateFlow("")
     var sellingPrice = MutableStateFlow("")
     var buyingPrice = MutableStateFlow("")
-    var shippingCost = MutableStateFlow("")
     var quantity = MutableStateFlow("1")
     var selectedPlatform = MutableStateFlow("Meesho")
     var productPhotoUri = MutableStateFlow<String?>(null)
@@ -39,7 +38,6 @@ class AddOrderViewModel @Inject constructor(
         val name = itemName.value.trim()
         val sellingPriceVal = sellingPrice.value.toDoubleOrNull()
         val buyingPriceVal = buyingPrice.value.toDoubleOrNull()
-        val shipping = shippingCost.value.toDoubleOrNull() ?: 0.0
         val qty = quantity.value.toIntOrNull() ?: 1
 
         if (name.isEmpty()) {
@@ -55,7 +53,7 @@ class AddOrderViewModel @Inject constructor(
             return
         }
 
-        val effectiveBuying = buyingPriceVal + shipping
+        val effectiveBuying = buyingPriceVal
 
         viewModelScope.launch {
             repository.insertOrder(

@@ -17,8 +17,5 @@ sealed interface Screen {
     data class AddOrder(val customerId: Long) : Screen
 
     @Serializable
-    data class AddAdvance(val customerId: Long) : Screen
-
-    @Serializable
     data class InvoicePreview(val customerId: Long) : Screen
 }

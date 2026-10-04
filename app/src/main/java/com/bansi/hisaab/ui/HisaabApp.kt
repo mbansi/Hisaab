@@ -9,10 +9,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.bansi.hisaab.data.local.UserPreferences
-import com.bansi.hisaab.ui.advance.AddAdvanceScreen
-import com.bansi.hisaab.ui.advance.AddAdvanceViewModel
-import com.bansi.hisaab.ui.detail.CustomerDetailScreen
-import com.bansi.hisaab.ui.detail.CustomerDetailViewModel
+import com.bansi.hisaab.ui.customerdetail.CustomerDetailScreen
+import com.bansi.hisaab.ui.customerdetail.CustomerDetailViewModel
 import com.bansi.hisaab.ui.home.HomeScreen
 import com.bansi.hisaab.ui.home.HomeViewModel
 import com.bansi.hisaab.ui.invoice.InvoicePreviewScreen
@@ -70,9 +68,6 @@ fun HisaabApp() {
                     onAddOrderClick = {
                         navController.navigate(Screen.AddOrder(detailRoute.customerId))
                     },
-                    onAddAdvanceClick = {
-                        navController.navigate(Screen.AddAdvance(detailRoute.customerId))
-                    },
                     onPreviewInvoiceClick = {
                         navController.navigate(Screen.InvoicePreview(detailRoute.customerId))
                     },
@@ -83,14 +78,6 @@ fun HisaabApp() {
             composable<Screen.AddOrder> {
                 val viewModel: AddOrderViewModel = hiltViewModel()
                 AddOrderScreen(
-                    onBackClick = { navController.popBackStack() },
-                    viewModel = viewModel
-                )
-            }
-
-            composable<Screen.AddAdvance> {
-                val viewModel: AddAdvanceViewModel = hiltViewModel()
-                AddAdvanceScreen(
                     onBackClick = { navController.popBackStack() },
                     viewModel = viewModel
                 )

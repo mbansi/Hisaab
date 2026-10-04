@@ -212,23 +212,6 @@ fun ProfileSetupScreen(
                             Text("🙋‍♀️", fontSize = 40.sp)
                         }
                     }
-
-                    // Camera Icon Badge
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(app_color),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Face,
-                            contentDescription = "Change photo",
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
                 }
 
                 Text(
@@ -245,7 +228,7 @@ fun ProfileSetupScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                    // Your Full Name Field
+                // Your Full Name Field
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp)

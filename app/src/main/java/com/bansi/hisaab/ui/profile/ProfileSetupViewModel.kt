@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.bansi.hisaab.utils.saveImageToInternalStorage
 import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -41,7 +41,7 @@ class ProfileSetupViewModel @Inject constructor(
     fun updateProfileImageUri(uri: Uri?) {
         if (uri == null) return
         viewModelScope.launch(Dispatchers.IO) {
-            val savedPath = saveImageToInternalStorage(context, uri)
+            val savedPath = saveImageToInternalStorage(context, uri, "profile_image.jpg")
             withContext(Dispatchers.Main) {
                 _profileImageUri.value = savedPath ?: uri.toString()
             }
@@ -58,19 +58,5 @@ class ProfileSetupViewModel @Inject constructor(
         userPreferences.userImageUri = _profileImageUri.value
         userPreferences.isSetupCompleted = true
         onSuccess()
-    }
-
-    private fun saveImageToInternalStorage(context: Context, uri: Uri): String? {
-        return try {
-            val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-            val file = File(context.filesDir, "profile_image.jpg")
-            file.outputStream().use { outputStream ->
-                inputStream.copyTo(outputStream)
-            }
-            file.absolutePath
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
     }
 }
