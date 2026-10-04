@@ -4,7 +4,7 @@ Hisaab is a reselling business management app built for tracking customer orders
 
 ## Overview
 
-My mother runs a reselling business through Meesho, Amazon, and other online marketplaces for customers living abroad. She currently keeps all records manually in a diary, writing down each product, its selling price, cost price, and customer details. This process becomes difficult when she has to:
+My mother runs a reselling business through Meesho, Amazon, and other online marketplaces for customers. She currently keeps all records manually in a diary, writing down each product, its selling price, cost price, and customer details. This process becomes difficult when she has to:
 - track customer-wise sales
 - calculate total order value
 - calculate profit
@@ -72,15 +72,6 @@ For each customer, the app will help track:
 ## Goal
 
 The goal of Hisaab is to simplify reselling operations and give a clear, accurate, and easily accessible view of every customer’s transaction history and profitability.
-
-## Future Scope
-
-- bill generation in PDF format
-- customer payment history
-- monthly profit reports
-- export data to Excel/CSV
-- product search and filtering
-- dashboard with total sales and profit summary
 
 ## License
 
