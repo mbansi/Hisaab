@@ -8,6 +8,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,6 +26,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,6 +43,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.res.painterResource
+import com.bansi.hisaab.R
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -55,6 +62,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
+import androidx.compose.ui.text.input.TextFieldValue
+import com.bansi.hisaab.utils.formatAmountTextFieldValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -73,6 +82,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -142,7 +152,11 @@ fun HomeScreen(
                                     .background(app_color),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("🛍️", fontSize = 18.sp)
+                                Image(
+                                    painter = painterResource(id = R.drawable.app_logo),
+                                    contentDescription = "App Logo",
+                                    modifier = Modifier.size(25.dp)
+                                )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
@@ -157,8 +171,7 @@ fun HomeScreen(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFE0E0E0)),
+                                .clip(CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             if (uiState.userImageUri.isNotBlank()) {
@@ -168,8 +181,6 @@ fun HomeScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
-                            } else {
-                                Text("👩‍🦰", fontSize = 20.sp)
                             }
                         }
                         Spacer(modifier = Modifier.width(12.dp))
@@ -205,8 +216,7 @@ fun HomeScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = app_color
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        )
                     ) {
                         Row(
                             modifier = Modifier
@@ -238,7 +248,12 @@ fun HomeScreen(
                                     .background(Color(0xFF147D7C)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("💰", fontSize = 28.sp)
+                                Image(
+                                    painter = painterResource(id = R.drawable.profit),
+                                    contentDescription = "Profit",
+                                    modifier = Modifier.size(32.dp),
+                                    colorFilter = ColorFilter.tint(Color.White)
+                                )
                             }
                         }
                     }
@@ -254,7 +269,7 @@ fun HomeScreen(
                     placeholder = { Text("Search...", color = Color.Gray) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray) },
                     singleLine = true,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(22.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = app_color,
                         unfocusedBorderColor = Color(0xFFE0E0E0),
@@ -612,7 +627,7 @@ fun AddCustomerBottomSheetContent(
 ) {
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
-    var initialAdvance by remember { mutableStateOf("") }
+    var initialAdvanceTf by remember { mutableStateOf(TextFieldValue("")) }
     var notes by remember { mutableStateOf("") }
     var customerImageUri by remember { mutableStateOf<String?>(null) }
     var nameError by remember { mutableStateOf(false) }
@@ -691,10 +706,15 @@ fun AddCustomerBottomSheetContent(
         }
     }
 
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 24.dp, end = 24.dp, bottom = 24.dp, top = 8.dp),
+            .navigationBarsPadding()
+            .imePadding()
+            .verticalScroll(scrollState)
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header Row: New Customer + Close Button
@@ -914,26 +934,6 @@ fun AddCustomerBottomSheetContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Country Code Box
-                Surface(
-                    modifier = Modifier
-                        .width(110.dp)
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFFF9F6F0),
-                    border = BorderStroke(1.dp, Color(0xFFE0E0E0))
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("🇮🇳 +91", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        Text("▼", fontSize = 10.sp, color = Color.Gray)
-                    }
-                }
 
                 OutlinedTextField(
                     value = phone,
@@ -974,8 +974,8 @@ fun AddCustomerBottomSheetContent(
                 )
             }
             OutlinedTextField(
-                value = initialAdvance,
-                onValueChange = { initialAdvance = it },
+                value = initialAdvanceTf,
+                onValueChange = { initialAdvanceTf = formatAmountTextFieldValue(it) },
                 placeholder = { Text("0", color = Color.Gray) },
                 leadingIcon = { Text("₹", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.Gray, modifier = Modifier.padding(start = 12.dp)) },
                 trailingIcon = {
@@ -1023,7 +1023,7 @@ fun AddCustomerBottomSheetContent(
                     if (name.isBlank()) {
                         nameError = true
                     } else {
-                        val adv = initialAdvance.toDoubleOrNull()
+                        val adv = initialAdvanceTf.text.replace(",", "").toDoubleOrNull()
                         onConfirm(name, phone, notes, adv, customerImageUri)
                     }
                 },

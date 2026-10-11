@@ -48,6 +48,8 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.ui.text.input.TextFieldValue
+import com.bansi.hisaab.utils.formatAmountTextFieldValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -99,7 +101,7 @@ fun CustomerDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var showAddAdvanceSheet by remember { mutableStateOf(false) }
-    var advanceAmount by remember { mutableStateOf("") }
+    var advanceAmountTf by remember { mutableStateOf(TextFieldValue("")) }
     var advanceNotes by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
@@ -146,8 +148,8 @@ fun CustomerDetailScreen(
                 )
 
                 OutlinedTextField(
-                    value = advanceAmount,
-                    onValueChange = { advanceAmount = it },
+                    value = advanceAmountTf,
+                    onValueChange = { advanceAmountTf = formatAmountTextFieldValue(it) },
                     label = { Text("Advance Amount (₹) *") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
@@ -179,8 +181,8 @@ fun CustomerDetailScreen(
 
                 Button(
                     onClick = {
-                        viewModel.addAdvance(advanceAmount, advanceNotes) {
-                            advanceAmount = ""
+                        viewModel.addAdvance(advanceAmountTf.text, advanceNotes) {
+                            advanceAmountTf = TextFieldValue("")
                             advanceNotes = ""
                             showAddAdvanceSheet = false
                         }
@@ -325,12 +327,6 @@ fun CustomerDetailScreen(
                                             color = Color.Black
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(ProfitGreen)
-                                        )
                                     }
                                     if (!uiState.customer?.phone.isNullOrBlank()) {
                                         Text(

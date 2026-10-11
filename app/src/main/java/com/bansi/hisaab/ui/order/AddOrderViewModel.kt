@@ -36,8 +36,8 @@ class AddOrderViewModel @Inject constructor(
 
     fun saveOrder(onSuccess: () -> Unit) {
         val name = itemName.value.trim()
-        val sellingPriceVal = sellingPrice.value.toDoubleOrNull()
-        val buyingPriceVal = buyingPrice.value.toDoubleOrNull()
+        val sellingPriceVal = sellingPrice.value.replace(",", "").toDoubleOrNull()
+        val buyingPriceVal = buyingPrice.value.replace(",", "").toDoubleOrNull()
         val qty = quantity.value.toIntOrNull() ?: 1
 
         if (name.isEmpty()) {

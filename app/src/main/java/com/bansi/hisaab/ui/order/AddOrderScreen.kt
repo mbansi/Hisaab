@@ -45,6 +45,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +59,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.bansi.hisaab.ui.theme.HisaabTheme
+import com.bansi.hisaab.utils.formatAmountInput
+import com.bansi.hisaab.utils.formatAmountTextFieldValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.bansi.hisaab.ui.theme.ProfitGreen
 import com.bansi.hisaab.ui.theme.app_bg_color
 import com.bansi.hisaab.ui.theme.app_color
@@ -143,8 +150,15 @@ fun AddOrderScreen(
     onBackClick: () -> Unit,
     onSaveClick: () -> Unit
 ) {
-    val sell = sellingPrice.toDoubleOrNull() ?: 0.0
-    val buy = buyingPrice.toDoubleOrNull() ?: 0.0
+    var sellingPriceTf by remember(sellingPrice) {
+        mutableStateOf(TextFieldValue(text = sellingPrice, selection = TextRange(sellingPrice.length)))
+    }
+    var buyingPriceTf by remember(buyingPrice) {
+        mutableStateOf(TextFieldValue(text = buyingPrice, selection = TextRange(buyingPrice.length)))
+    }
+
+    val sell = sellingPriceTf.text.replace(",", "").toDoubleOrNull() ?: 0.0
+    val buy = buyingPriceTf.text.replace(",", "").toDoubleOrNull() ?: 0.0
     val netProfit = sell - buy
     val margin = if (sell > 0) (netProfit / sell) * 100 else 0.0
 
@@ -415,8 +429,12 @@ fun AddOrderScreen(
                                 ) {
                                     Text("₹", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = app_color)
                                     OutlinedTextField(
-                                        value = sellingPrice,
-                                        onValueChange = onSellingPriceChange,
+                                        value = sellingPriceTf,
+                                        onValueChange = { tfValue ->
+                                            val newTf = formatAmountTextFieldValue(tfValue)
+                                            sellingPriceTf = newTf
+                                            onSellingPriceChange(newTf.text)
+                                        },
                                         placeholder = { Text("0", color = Color.Gray) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         singleLine = true,
@@ -443,8 +461,10 @@ fun AddOrderScreen(
                                                 .weight(1f)
                                                 .height(32.dp)
                                                 .clickable {
-                                                    val current = sellingPrice.toDoubleOrNull() ?: 0.0
-                                                    onSellingPriceChange((current + inc).toString())
+                                                    val current = sellingPriceTf.text.replace(",", "").toDoubleOrNull() ?: 0.0
+                                                    val formatted = formatAmountInput((current + inc).toInt().toString())
+                                                    sellingPriceTf = TextFieldValue(text = formatted, selection = TextRange(formatted.length))
+                                                    onSellingPriceChange(formatted)
                                                 },
                                             shape = RoundedCornerShape(16.dp),
                                             color = Color(0xFFFFE0B2).copy(alpha = 0.5f),
@@ -478,8 +498,12 @@ fun AddOrderScreen(
                             ) {
                                 Text("Buying / Cost", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                                 OutlinedTextField(
-                                    value = buyingPrice,
-                                    onValueChange = onBuyingPriceChange,
+                                    value = buyingPriceTf,
+                                    onValueChange = { tfValue ->
+                                        val newTf = formatAmountTextFieldValue(tfValue)
+                                        buyingPriceTf = newTf
+                                        onBuyingPriceChange(newTf.text)
+                                    },
                                     placeholder = { Text("₹ 0", color = Color.Gray) },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,

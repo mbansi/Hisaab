@@ -80,7 +80,7 @@ fun InvoicePreviewScreen(
         },
         onShareWhatsApp = {
             coroutineScope.launch {
-                shareInvoiceAsJpg(context, invoiceGraphicsLayer, customer, uiState.totalOrderAmount)
+                shareInvoiceAsJpg(context, invoiceGraphicsLayer, customer)
             }
         }
     )
@@ -236,8 +236,7 @@ fun InvoicePreviewContent(
                                     Box(
                                         modifier = Modifier
                                             .size(56.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFFE2E8F0)),
+                                            .clip(CircleShape),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if (!customer.imageUri.isNullOrBlank()) {
@@ -246,13 +245,6 @@ fun InvoicePreviewContent(
                                                 contentDescription = customer.name,
                                                 modifier = Modifier.fillMaxSize(),
                                                 contentScale = ContentScale.Crop
-                                            )
-                                        } else {
-                                            Icon(
-                                                Icons.Default.Face,
-                                                contentDescription = null,
-                                                tint = Color(0xFF64748B),
-                                                modifier = Modifier.size(32.dp)
                                             )
                                         }
                                     }
@@ -499,6 +491,7 @@ fun InvoicePreviewContent(
                                                     color = if (isDue) Color(0xFF9A3412) else Color(0xFF166534)
                                                 )
                                             }
+                                            Spacer(modifier = Modifier.width(10.dp))
 
                                             // Orange Pill Badge
                                             Surface(
@@ -512,7 +505,7 @@ fun InvoicePreviewContent(
                                                     Text(if (balance < 0) "🕒" else "✅", fontSize = 12.sp)
                                                     Spacer(modifier = Modifier.width(6.dp))
                                                     Text(
-                                                        text = if (balance < 0) "Next batch advance needed" else "Fully Paid / Credited",
+                                                        text = if (balance < 0) "Advance needed" else "Fully Paid",
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.Bold,
                                                         color = Color.White
@@ -580,7 +573,6 @@ private suspend fun shareInvoiceAsJpg(
     context: Context,
     graphicsLayer: GraphicsLayer?,
     customer: CustomerEntity,
-    totalOrderAmount: Double
 ) {
     if (graphicsLayer == null) return
     try {
@@ -594,7 +586,7 @@ private suspend fun shareInvoiceAsJpg(
 
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
-        val caption = "Hi ${customer.name}, here is your Hisaab bill summary amounting to ₹${String.format(Locale.getDefault(), "%,.0f", totalOrderAmount)}. Thank you! 🙏"
+        val caption = "Hi ${customer.name}, here is your Hisaab bill summary. Thank you! 🙏"
 
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/jpeg"

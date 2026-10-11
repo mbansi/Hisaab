@@ -82,7 +82,7 @@ class CustomerDetailViewModel @Inject constructor(
     }
 
     fun addAdvance(amountStr: String, notes: String, onSuccess: () -> Unit) {
-        val amt = amountStr.toDoubleOrNull()
+        val amt = amountStr.replace(",", "").toDoubleOrNull()
         if (amt == null || amt <= 0) {
             viewModelScope.launch {
                 _snackbarMessage.emit("Valid advance amount is required")
