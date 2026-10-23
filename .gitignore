@@ -1,0 +1,39 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+output-metadata.json
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files & Gradle build folders
+.gradle/
+build/
+/*/build/
+capture/
+captures/
+
+# Local configuration file (contains your local SDK path, etc.)
+local.properties
+
+# Log Files
+*.log
+
+# IntelliJ IDEA / Android Studio project files
+*.iml
+.idea/
+.navigation/
+
+# External native build folders (NDK/CMake)
+.externalNativeBuild/
+.cxx/
+obj/
+
+# OS-specific junk files
+.DS_Store
+Thumbs.db
